@@ -1,21 +1,19 @@
-from datetime import timedelta, datetime, timezone
+from datetime import timedelta
 from typing import Annotated
 
 from fastapi import Depends
 from fastapi.security import OAuth2PasswordRequestForm
-from jose import jwt
 from pwdlib import PasswordHash
 from sqlalchemy.orm import Session
 from starlette import status
 
 from app.modules.users.model import User
 from app.shared.services.base_service import BaseService
-from ...core.security import create_access_token
 
+from ...core.security import create_access_token
 from ...shared.exceptions import AppException
 from ..users.repository import UserRepository
-from .schemas import RegisterRequest, TokenResponse, ChangePasswordRequest, CurrentUser
-from app.core.config import get_settings
+from .schemas import ChangePasswordRequest, CurrentUser, RegisterRequest, TokenResponse
 
 password_hash = PasswordHash.recommended()
 

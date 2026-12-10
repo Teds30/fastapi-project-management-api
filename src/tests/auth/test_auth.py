@@ -1,9 +1,10 @@
-from starlette import status
 import pytest
+from starlette import status
 
 from app.core.database import get_session
-from ..utils import override_get_session, app, client
 from app.core.limiter import limiter
+
+from ..utils import app, client, override_get_session
 
 app.dependency_overrides[get_session] = override_get_session
 
@@ -77,6 +78,7 @@ def test_login_missing_fields():
 
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
+
 @pytest.mark.parametrize(
     "old_password, expected",
     [("Password123*", 204), ("WrongPass123*", 400)],
@@ -94,6 +96,7 @@ def test_change_password(test_user, old_password, expected):
     )
 
     assert response.status_code == expected
+
 
 def test_login_rate_limit():
     limiter.enabled = True  # the autouse fixture disables it by default

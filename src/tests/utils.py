@@ -3,8 +3,8 @@ from sqlalchemy.orm import sessionmaker
 from starlette.testclient import TestClient
 
 from app.main import app
-from app.shared.models import BaseModel
 from app.modules.auth.schemas import CurrentUser
+from app.shared.models import BaseModel
 
 SQLALCHEMY_DATABASE_URI = "sqlite:///./test.db"
 

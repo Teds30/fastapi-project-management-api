@@ -1,15 +1,15 @@
 from typing import Annotated
 
-from fastapi.security import OAuth2PasswordRequestForm
 from fastapi import APIRouter, Depends, Request, Response
+from fastapi.security import OAuth2PasswordRequestForm
 from starlette import status
 
-from app.shared.providers.service_provider import get_service
 from app.core.limiter import limiter
-from .dependencies import user_dependency
+from app.shared.providers.service_provider import get_service
 
 from ...shared.responses import ApiResponse
-from .schemas import RegisterRequest, UserResponse, TokenResponse, ChangePasswordRequest
+from .dependencies import user_dependency
+from .schemas import ChangePasswordRequest, RegisterRequest, TokenResponse, UserResponse
 from .service import AuthService
 
 auth_router = APIRouter(tags=["auth"])

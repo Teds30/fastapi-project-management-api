@@ -1,4 +1,4 @@
-from datetime import timedelta, datetime, timezone
+from datetime import UTC, datetime, timedelta
 
 from fastapi.security import OAuth2PasswordBearer
 from jose import jwt
@@ -18,6 +18,6 @@ def create_access_token(username: str, user_id: int, expires_delta: timedelta) -
     payload = {
         "sub": username,
         "id": user_id,
-        "exp": datetime.now(timezone.utc) + expires_delta,
+        "exp": datetime.now(UTC) + expires_delta,
     }
     return jwt.encode(payload, settings.secret_key, algorithm=settings.algorithm)
