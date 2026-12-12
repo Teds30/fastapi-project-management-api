@@ -18,7 +18,7 @@ from .schemas import (
 )
 from .service import AuthService
 
-auth_router = APIRouter(tags=["auth"])
+auth_router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 auth_service = Annotated[AuthService, Depends(get_service(AuthService))]

@@ -18,7 +18,7 @@ def test_register_successful():
         "password": "Password123*",
     }
 
-    response = client.post("/api/register", json=payload)
+    response = client.post("/api/auth/register", json=payload)
 
     assert response.status_code == status.HTTP_201_CREATED, response.json()
     data = response.json()["data"]
@@ -28,7 +28,7 @@ def test_register_successful():
 
 def test_register_duplicate_email(test_user):
     response = client.post(
-        "/api/register",
+        "/api/auth/register",
         json={
             "first_name": "other",
             "last_name": "user",
@@ -43,7 +43,7 @@ def test_register_duplicate_email(test_user):
 
 def _login(test_user) -> dict:
     response = client.post(
-        "/api/token",
+        "/api/auth/token",
         data={"username": test_user.username, "password": "Password123*"},
     )
     assert response.status_code == status.HTTP_200_OK, response.json()
@@ -52,7 +52,7 @@ def _login(test_user) -> dict:
 
 def test_login_wrong_password(test_user):
     response = client.post(
-        "/api/token",
+        "/api/auth/token",
         data={"username": test_user.username, "password": "WrongPass123*"},
     )
 
@@ -61,7 +61,7 @@ def test_login_wrong_password(test_user):
 
 def test_login_unknown_user():
     response = client.post(
-        "/api/token",
+        "/api/auth/token",
         data={"username": "nobody", "password": "Password123*"},
     )
 
@@ -69,7 +69,7 @@ def test_login_unknown_user():
 
 
 def test_login_missing_fields():
-    response = client.post("/api/token", data={})
+    response = client.post("/api/auth/token", data={})
 
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
@@ -80,12 +80,12 @@ def test_login_missing_fields():
 )
 def test_change_password(test_user, old_password, expected):
     token = client.post(
-        "/api/token",
+        "/api/auth/token",
         data={"username": test_user.username, "password": "Password123*"},
     ).json()["access_token"]
 
     response = client.post(
-        "/api/change-password",
+        "/api/auth/change-password",
         headers={"Authorization": f"Bearer {token}"},
         json={"old_password": old_password, "new_password": "NewPassword123*"},
     )
@@ -98,17 +98,17 @@ def test_login_rate_limit():
     data = {"username": "nobody", "password": "Password123*"}
 
     for _ in range(5):
-        response = client.post("/api/token", data=data)
+        response = client.post("/api/auth/token", data=data)
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
-    response = client.post("/api/token", data=data)
+    response = client.post("/api/auth/token", data=data)
 
     assert response.status_code == status.HTTP_429_TOO_MANY_REQUESTS
     assert "retry-after" in response.headers
 
 
 def _refresh(refresh_token: str):
-    return client.post("/api/refresh", json={"refresh_token": refresh_token})
+    return client.post("/api/auth/refresh", json={"refresh_token": refresh_token})
 
 
 def test_refresh_successful(test_user):
@@ -127,7 +127,7 @@ def test_refreshed_access_token_works(test_user):
     new = _refresh(tokens["refresh_token"]).json()
 
     response = client.post(
-        "/api/change-password",
+        "/api/auth/change-password",
         headers={"Authorization": f"Bearer {new['access_token']}"},
         json={"old_password": "Password123*", "new_password": "NewPassword123*"},
     )
@@ -154,7 +154,7 @@ def test_refresh_unknown_token():
 
 
 def test_refresh_missing_body():
-    response = client.post("/api/refresh", json={})
+    response = client.post("/api/auth/refresh", json={})
 
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
@@ -163,7 +163,7 @@ def test_logout_revokes_refresh_token(test_user):
     tokens = _login(test_user)
 
     response = client.post(
-        "/api/logout", json={"refresh_token": tokens["refresh_token"]}
+        "/api/auth/logout", json={"refresh_token": tokens["refresh_token"]}
     )
     assert response.status_code == status.HTTP_204_NO_CONTENT
 
@@ -174,5 +174,5 @@ def test_logout_twice_is_ok(test_user):
     tokens = _login(test_user)
     body = {"refresh_token": tokens["refresh_token"]}
 
-    assert client.post("/api/logout", json=body).status_code == 204
-    assert client.post("/api/logout", json=body).status_code == 204
+    assert client.post("/api/auth/logout", json=body).status_code == 204
+    assert client.post("/api/auth/logout", json=body).status_code == 204

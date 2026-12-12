@@ -7,7 +7,10 @@ from jose import jwt
 
 from app.core.config import get_settings
 
-oauth2_bearer = OAuth2PasswordBearer(tokenUrl="auth/token")
+oauth2_bearer = OAuth2PasswordBearer(
+    tokenUrl="api/auth/token",
+    refreshUrl="api/auth/refresh",
+)
 
 
 def decode_access_token(token: str) -> dict:
