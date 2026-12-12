@@ -8,7 +8,7 @@ T = TypeVar("T")
 class ApiResponse[T](BaseModel):
     success: bool = True
     message: str = "OK"
-    data: T
+    data: T | None = None
 
 
 class PageMeta(BaseModel):
