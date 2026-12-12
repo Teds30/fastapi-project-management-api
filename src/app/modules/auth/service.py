@@ -20,6 +20,7 @@ from app.shared.services.base_service import BaseService
 
 from .repository import RefreshTokenRepository
 from .schemas import ChangePasswordRequest, CurrentUser, RegisterRequest, TokenResponse
+from ...core.config import get_settings
 
 password_hash = PasswordHash.recommended()
 
@@ -109,8 +110,11 @@ class AuthService(BaseService):
             raise
 
     def _build_token_response(self, user: User) -> TokenResponse:
+        settings = get_settings()
         access_token = create_access_token(
-            user.username, user.id, timedelta(minutes=20)
+            user.username,
+            user.id,
+            timedelta(minutes=settings.access_token_expire_minutes),
         )
         refresh_token = self._issue_refresh_token(user.id)
         return TokenResponse(
