@@ -7,6 +7,7 @@ from pwdlib import PasswordHash
 from sqlalchemy.orm import Session
 from starlette import status
 
+from app.core.config import get_settings
 from app.core.security import (
     create_access_token,
     generate_refresh_token,
@@ -20,7 +21,6 @@ from app.shared.services.base_service import BaseService
 
 from .repository import RefreshTokenRepository
 from .schemas import ChangePasswordRequest, CurrentUser, RegisterRequest, TokenResponse
-from ...core.config import get_settings
 
 password_hash = PasswordHash.recommended()
 
