@@ -46,13 +46,13 @@ Inspired by project management platforms such as Jira and Trello.
 - [x] User registration
 - [x] User login
 - [x] JWT access token authentication
-- [ ] Refresh token implementation
-- [ ] Refresh token rotation and revocation
+- [x] Refresh token implementation
+- [x] Refresh token rotation and revocation
 - [x] Password hashing and verification
 - [x] Change authenticated password
 - [ ] Password reset functionality
 - [ ] Email verification
-- [ ] OAuth2 integration (partial: password flow only)
+- [x] OAuth2 integration (partial: password flow only)
 - [x] Authentication middleware/dependencies
 - [x] Rate limiting
 - [ ] Security headers and CORS configuration
