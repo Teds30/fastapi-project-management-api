@@ -14,6 +14,7 @@ class RegisterRequest(BaseModel):
     username: str = Field(min_length=1, max_length=64)
     email: EmailStr = Field(min_length=1, max_length=64)
     password: StrongPassword
+    organization_id: int | None = None
 
 
 class LoginRequest(BaseModel):
@@ -37,4 +38,9 @@ class UserResponse(BaseModel):
 
 class TokenResponse(BaseModel):
     access_token: str
+    refresh_token: str
     token_type: str
+
+
+class RefreshTokenRequest(BaseModel):
+    refresh_token: str
