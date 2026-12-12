@@ -26,6 +26,80 @@ Inspired by project management platforms such as Jira and Trello.
 
 ---
 
+## Getting Started
+
+### Prerequisites
+
+- [Git](https://git-scm.com/)
+- [Docker](https://docs.docker.com/get-docker/) with Compose
+- [uv](https://docs.astral.sh/uv/getting-started/installation/)
+- OpenSSL *(optional, for generating the secret key)*
+
+### Setup
+
+1. Clone the repo:
+   ```bash
+   git clone https://github.com/Teds30/fastapi-project-management-api.git
+   cd fastapi-project-management-api
+   ```
+
+2. Create your env file:
+   ```bash
+   cp .env.example .env
+   ```
+
+3. Generate a secret key and paste it into `SECRET_KEY` in `.env`:
+   ```bash
+   openssl rand -hex 32
+   ```
+
+4. Check that `DATABASE_URL` matches your `POSTGRES_*` values.
+
+5. Start the database and wait until it reports healthy:
+   ```bash
+   docker compose up -d
+   docker compose ps
+   ```
+
+6. Install dependencies:
+   ```bash
+   uv sync
+   ```
+
+7. Apply database migrations:
+   ```bash
+   uv run alembic upgrade head
+   ```
+
+8. Run the API:
+   ```bash
+   uv run uvicorn app.main:app --reload
+   ```
+
+9. Open the docs at http://127.0.0.1:8000/docs
+
+### Environment Variables
+
+| Variable | Required | Notes |
+|---|---|---|
+| `SECRET_KEY` | Yes | At least 32 characters. The app won't start without it. |
+| `DATABASE_URL` | Yes | Postgres connection string |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Yes | Used by Docker Compose to create the database |
+| `ALGORITHM` | No | Defaults to `HS256` |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | No | Defaults to `15` |
+| `REFRESH_TOKEN_EXPIRE_DAYS` | No | Defaults to `7` |
+| `CORS_ORIGINS` | No | JSON list, e.g. `["http://localhost:3000"]` |
+
+### Notes
+
+- Restart the server after changing `.env`.
+- `POSTGRES_*` values only apply the first time the database volume is created. To reset the database (this deletes all data):
+  ```bash
+  docker compose down -v
+  ```
+
+---
+
 ## Implementation Roadmap
 
 ### Phase 1: Project Foundation
