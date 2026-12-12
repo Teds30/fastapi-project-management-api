@@ -1,16 +1,19 @@
 from datetime import UTC, datetime
 
-from sqlalchemy import Column, DateTime, ForeignKey
-from sqlalchemy.orm import declared_attr
+from sqlalchemy import DateTime, ForeignKey
+from sqlalchemy.orm import Mapped, declared_attr, mapped_column
 
 
 class SoftDeleteMixin:
-    deleted_at = Column(DateTime(timezone=True), nullable=True, default=None)
+    deleted_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+        default=None,
+    )
 
-    # @declared_attr is required in SQLAlchemy mixins when defining ForeignKeys
     @declared_attr
-    def deleted_by(cls):
-        return Column(
+    def deleted_by(cls) -> Mapped[int | None]:
+        return mapped_column(
             ForeignKey(
                 "users.id",
                 ondelete="SET NULL",
