@@ -9,7 +9,13 @@ from app.shared.providers.service_provider import get_service
 
 from ...shared.responses import ApiResponse
 from .dependencies import user_dependency
-from .schemas import ChangePasswordRequest, RegisterRequest, TokenResponse, UserResponse
+from .schemas import (
+    ChangePasswordRequest,
+    RefreshTokenRequest,
+    RegisterRequest,
+    TokenResponse,
+    UserResponse,
+)
 from .service import AuthService
 
 auth_router = APIRouter(tags=["auth"])
@@ -30,8 +36,11 @@ def register(
     body: RegisterRequest,
     service: auth_service,
 ):
-    instance = service.register(body)
-    return ApiResponse(data=UserResponse.model_validate(instance))
+    user = service.register(body)
+    return ApiResponse(
+        message="User registered successfully",
+        data=UserResponse.model_validate(user),
+    )
 
 
 @auth_router.post("/token", response_model=TokenResponse)
@@ -55,3 +64,25 @@ def change_password(
     user: user_dependency,
 ):
     service.change_password(user, body)
+
+
+@auth_router.post("/refresh", response_model=TokenResponse)
+@limiter.limit("10/minute;60/hour")
+def refresh_access_token(
+    request: Request,
+    response: Response,
+    body: RefreshTokenRequest,
+    service: auth_service,
+):
+    return service.refresh(body.refresh_token)
+
+
+@auth_router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+@limiter.limit("10/minute;60/hour")
+def logout(
+    request: Request,
+    response: Response,
+    body: RefreshTokenRequest,
+    service: auth_service,
+):
+    service.logout(body.refresh_token)

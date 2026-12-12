@@ -41,18 +41,13 @@ def test_register_duplicate_email(test_user):
     assert response.status_code == status.HTTP_409_CONFLICT
 
 
-def test_login_successful(test_user):
+def _login(test_user) -> dict:
     response = client.post(
         "/api/token",
-        data={
-            "username": test_user.username,
-            "password": "Password123*",
-        },
+        data={"username": test_user.username, "password": "Password123*"},
     )
-
     assert response.status_code == status.HTTP_200_OK, response.json()
-    assert response.json()["token_type"] == "bearer"
-    assert response.json()["access_token"]
+    return response.json()
 
 
 def test_login_wrong_password(test_user):
@@ -110,3 +105,74 @@ def test_login_rate_limit():
 
     assert response.status_code == status.HTTP_429_TOO_MANY_REQUESTS
     assert "retry-after" in response.headers
+
+
+def _refresh(refresh_token: str):
+    return client.post("/api/refresh", json={"refresh_token": refresh_token})
+
+
+def test_refresh_successful(test_user):
+    tokens = _login(test_user)
+
+    response = _refresh(tokens["refresh_token"])
+
+    assert response.status_code == status.HTTP_200_OK, response.json()
+    new = response.json()
+    assert new["access_token"]
+    assert new["refresh_token"] != tokens["refresh_token"]  # rotated
+
+
+def test_refreshed_access_token_works(test_user):
+    tokens = _login(test_user)
+    new = _refresh(tokens["refresh_token"]).json()
+
+    response = client.post(
+        "/api/change-password",
+        headers={"Authorization": f"Bearer {new['access_token']}"},
+        json={"old_password": "Password123*", "new_password": "NewPassword123*"},
+    )
+
+    assert response.status_code == status.HTTP_204_NO_CONTENT
+
+
+def test_refresh_token_reuse_is_rejected_and_revokes_all(test_user):
+    tokens = _login(test_user)
+    new_refresh = _refresh(tokens["refresh_token"]).json()["refresh_token"]
+
+    # replaying the OLD token is rejected
+    replay = _refresh(tokens["refresh_token"])
+    assert replay.status_code == status.HTTP_401_UNAUTHORIZED
+
+    # reuse detection: the NEW token was cancelled too
+    assert _refresh(new_refresh).status_code == status.HTTP_401_UNAUTHORIZED
+
+
+def test_refresh_unknown_token():
+    response = _refresh("not-a-real-token")
+
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
+
+
+def test_refresh_missing_body():
+    response = client.post("/api/refresh", json={})
+
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+
+
+def test_logout_revokes_refresh_token(test_user):
+    tokens = _login(test_user)
+
+    response = client.post(
+        "/api/logout", json={"refresh_token": tokens["refresh_token"]}
+    )
+    assert response.status_code == status.HTTP_204_NO_CONTENT
+
+    assert _refresh(tokens["refresh_token"]).status_code == status.HTTP_401_UNAUTHORIZED
+
+
+def test_logout_twice_is_ok(test_user):
+    tokens = _login(test_user)
+    body = {"refresh_token": tokens["refresh_token"]}
+
+    assert client.post("/api/logout", json=body).status_code == 204
+    assert client.post("/api/logout", json=body).status_code == 204

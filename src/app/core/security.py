@@ -1,3 +1,5 @@
+import hashlib
+import secrets
 from datetime import UTC, datetime, timedelta
 
 from fastapi.security import OAuth2PasswordBearer
@@ -21,3 +23,16 @@ def create_access_token(username: str, user_id: int, expires_delta: timedelta) -
         "exp": datetime.now(UTC) + expires_delta,
     }
     return jwt.encode(payload, settings.secret_key, algorithm=settings.algorithm)
+
+
+def generate_refresh_token() -> str:
+    return secrets.token_urlsafe(48)
+
+
+def hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def refresh_expiry() -> datetime:
+    settings = get_settings()
+    return datetime.now(UTC) + timedelta(days=settings.refresh_token_expire_days)
